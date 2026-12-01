@@ -8,6 +8,9 @@
   <link rel="icon" type="image/png" href="imagens/favicon.png">
   <link rel="preload" href="fontes/NotoSerifDisplay-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <!-- O defer faz o navegador rodar os scripts só depois de montar a página -->
+  <script src="js/doacao.js" defer></script>
+  <script src="js/voluntario.js" defer></script>
 </head>
 <body>
 
@@ -320,7 +323,8 @@
           </div>
         </div>
 
-        <!-- A frase de impacto muda conforme o valor marcado (seletor :has no CSS) -->
+        <!-- A frase de impacto muda conforme o valor marcado (seletor :has no CSS).
+         A conversão para dólar e euro e a conta do valor digitado são do js/doacao.js -->
         <div class="caixa-doacao" role="group" aria-labelledby="titulo-caixa">
           <h3 id="titulo-caixa" class="caixa-titulo">Escolha sua doação</h3>
 
@@ -353,8 +357,15 @@
             <span class="imp imp-30">Com <strong>R$&nbsp;30<span class="so-mensal"> por mês</span></strong> você garante um kit de faixa elástica e bastão para quem está começando.</span>
             <span class="imp imp-80">Com <strong>R$&nbsp;80<span class="so-mensal"> por mês</span></strong> você paga 4 horas de aula com profissional em uma instituição.</span>
             <span class="imp imp-250">Com <strong>R$&nbsp;250<span class="so-mensal"> por mês</span></strong> você financia uma oficina de formação para os cuidadores de uma instituição.</span>
-            <span class="imp imp-outro">Todo valor conta. A cada <strong>R$&nbsp;20</strong> você paga uma hora de aula com profissional.</span>
+            <span class="imp imp-outro">Todo valor conta. A cada <strong>R$&nbsp;20</strong> você paga uma hora de aula com profissional.<span id="impacto-outro"></span></span>
           </p>
+
+          <!-- Preenchido pelo js/doacao.js com a cotação da AwesomeAPI -->
+          <div class="cambio" id="cambio" aria-live="polite">
+            <p class="cambio-aviso" id="cambio-aviso">Buscando a cotação do dia...</p>
+            <p class="cambio-valores"><span id="cambio-real"></span> equivalem hoje a <strong id="cambio-dolar"></strong> ou <strong id="cambio-euro"></strong>.</p>
+            <p class="cambio-fonte" id="cambio-fonte"></p>
+          </div>
 
           <div class="caixa-pix">
             <h4>Como doar pelo Pix</h4>
@@ -427,7 +438,80 @@
     <section class="faixa-voluntario" aria-labelledby="titulo-voluntario">
       <div class="container faixa-conteudo">
         <h2 id="titulo-voluntario">É profissional de Educação Física, fisioterapia ou enfermagem? <em>Doe duas horas por semana.</em></h2>
-        <a class="btn btn-escuro" href="#contato">Quero ser voluntário</a>
+        <a class="btn btn-escuro" href="#voluntario">Quero ser voluntário</a>
+      </div>
+    </section>
+
+    <!-- ===================== SEJA UM VOLUNTÁRIO =====================
+         O novalidate desliga os balões do navegador: quem valida é o js/voluntario.js -->
+    <section id="voluntario" class="secao secao-papel">
+      <div class="container voluntario">
+        <div class="voluntario-info">
+          <p class="sobretitulo">Seja um voluntário</p>
+          <h2>Conte onde você mora e como quer ajudar.</h2>
+          <p>Com o seu endereço, procuramos a instituição parceira mais perto de você. Digite o CEP e o resto do endereço aparece sozinho.</p>
+        </div>
+
+        <form class="formulario" id="form-voluntario" novalidate>
+          <div class="campo">
+            <input type="text" id="vol-nome" name="nome" placeholder=" " autocomplete="name" aria-describedby="erro-vol-nome">
+            <label for="vol-nome">Seu nome</label>
+            <p class="erro" id="erro-vol-nome"></p>
+          </div>
+          <div class="campo">
+            <input type="email" id="vol-email" name="email" placeholder=" " autocomplete="email" aria-describedby="erro-vol-email">
+            <label for="vol-email">Seu e-mail</label>
+            <p class="erro" id="erro-vol-email"></p>
+          </div>
+          <div class="campo">
+            <input type="text" id="vol-cep" name="cep" placeholder=" " inputmode="numeric" maxlength="9" autocomplete="postal-code" aria-describedby="erro-vol-cep dica-cep">
+            <label for="vol-cep">CEP</label>
+            <p class="erro" id="erro-vol-cep"></p>
+            <p class="dica" id="dica-cep" aria-live="polite"></p>
+          </div>
+          <div class="campo-dupla">
+            <div class="campo">
+              <input type="text" id="vol-rua" name="rua" placeholder=" " autocomplete="address-line1" aria-describedby="erro-vol-rua">
+              <label for="vol-rua">Rua</label>
+              <p class="erro" id="erro-vol-rua"></p>
+            </div>
+            <div class="campo">
+              <input type="text" id="vol-numero" name="numero" placeholder=" " aria-describedby="erro-vol-numero">
+              <label for="vol-numero">Número</label>
+              <p class="erro" id="erro-vol-numero"></p>
+            </div>
+          </div>
+          <div class="campo">
+            <input type="text" id="vol-bairro" name="bairro" placeholder=" " aria-describedby="erro-vol-bairro">
+            <label for="vol-bairro">Bairro</label>
+            <p class="erro" id="erro-vol-bairro"></p>
+          </div>
+          <div class="campo-dupla">
+            <div class="campo">
+              <input type="text" id="vol-cidade" name="cidade" placeholder=" " autocomplete="address-level2" aria-describedby="erro-vol-cidade">
+              <label for="vol-cidade">Cidade</label>
+              <p class="erro" id="erro-vol-cidade"></p>
+            </div>
+            <div class="campo">
+              <input type="text" id="vol-uf" name="uf" placeholder=" " maxlength="2" autocomplete="address-level1" aria-describedby="erro-vol-uf">
+              <label for="vol-uf">UF</label>
+              <p class="erro" id="erro-vol-uf"></p>
+            </div>
+          </div>
+          <div class="campo">
+            <select id="vol-area" name="area">
+              <option value="educacao-fisica">Aulas de Educação Física</option>
+              <option value="fisioterapia">Fisioterapia</option>
+              <option value="enfermagem">Enfermagem</option>
+              <option value="eventos">Eventos e comunicação</option>
+              <option value="transporte">Transporte</option>
+            </select>
+            <label for="vol-area" class="fixo">Como quer ajudar</label>
+          </div>
+          <p class="form-nota">Este site é um trabalho acadêmico e não tem servidor. Os dados não são enviados a lugar nenhum.</p>
+          <button class="btn btn-laranja" type="submit">Quero ser voluntário</button>
+          <p class="retorno" id="vol-retorno" role="status"></p>
+        </form>
       </div>
     </section>
 

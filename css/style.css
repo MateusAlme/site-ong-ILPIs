@@ -5,10 +5,14 @@
    Tipografia: Noto Serif Display nos títulos, Lato no texto
    (fontes livres, licença OFL, salvas em /fontes)
 
-   O site não usa JavaScript. As interações usam só CSS:
+   Estas interações usam só CSS:
    :target (menu, fotos ampliadas), :checked e :has (doação),
-   :user-invalid (formulário), scroll-snap (depoimentos) e
-   animation-timeline (efeitos ligados à rolagem).
+   :user-invalid (formulário de contato), scroll-snap (depoimentos)
+   e animation-timeline (efeitos ligados à rolagem).
+
+   O JavaScript (pasta /js) cuida de duas coisas e, para isso,
+   liga e desliga classes daqui: .pronto e .falhou na conversão
+   da doação, .valido e .invalido no formulário de voluntário.
    ========================================================== */
 
 /* ---------- Fontes locais ---------- */
@@ -695,6 +699,18 @@ body:has(.janela:target) { overflow: hidden; }
 .caixa-doacao:has(#v-outro:not(:placeholder-shown)) .imp { display: none; }
 .caixa-doacao:has(#v-outro:not(:placeholder-shown)) .imp-outro { display: inline; }
 
+/* Conversão para dólar e euro. O js/doacao.js põe a classe .pronto
+   quando a cotação chega e .falhou quando a API não responde */
+.cambio { margin: -.6rem 0 1.6rem; font-size: .95rem; line-height: 1.5; }
+.cambio p { margin: 0; }
+.cambio-aviso { color: var(--tinta-suave); }
+.cambio-valores, .cambio-fonte { display: none; }
+.cambio.pronto .cambio-aviso { display: none; }
+.cambio.pronto .cambio-valores, .cambio.pronto .cambio-fonte { display: block; }
+.cambio.falhou .cambio-aviso { color: var(--erro); }
+.cambio strong { color: var(--petroleo); }
+.cambio-fonte { margin-top: .3rem !important; font-size: .82rem; color: var(--tinta-suave); }
+
 /* "por mês" e o passo do Pix agendado somem na doação única */
 .caixa-doacao:has(#f-unica:checked) .so-mensal { display: none; }
 
@@ -851,6 +867,22 @@ body:has(.janela:target) { overflow: hidden; }
 .form-nota { margin: 0; font-size: .86rem; color: var(--tinta-suave); }
 .formulario .btn { justify-self: start; }
 
+/* ---------- Seja um voluntário ----------
+   As classes .valido e .invalido são postas pelo js/voluntario.js */
+.voluntario { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(2.5rem, 7vw, 7rem); }
+.voluntario-info > p { color: var(--tinta-suave); max-width: 42ch; }
+.campo-dupla { display: grid; grid-template-columns: 2fr 1fr; gap: 1.4rem; }
+
+.campo.invalido .erro { display: block; animation: abrir .3s var(--curva); }
+.campo.invalido input { border-color: var(--erro); }
+.campo.invalido label { color: var(--erro); }
+.campo.valido input { border-color: var(--folha); }
+
+.dica { margin: .4rem 0 0; font-size: .86rem; color: var(--tinta-suave); }
+.dica:empty, .retorno:empty { display: none; }
+.retorno { margin: 0; font-weight: 700; color: var(--erro); }
+.retorno.sucesso { padding: 1rem 1.2rem; background: var(--branco); border-left: 3px solid var(--folha); color: var(--tinta); }
+
 /* ==========================================================
    Rodapé
    ========================================================== */
@@ -942,7 +974,7 @@ body:has(.janela:target) { overflow: hidden; }
   .etapas-bloco h3, .etapas li,
   .doar-texto > *, .caixa-doacao,
   .duvidas header, .perguntas details,
-  .faixa-conteudo > *, .contato-info > *, .formulario > * {
+  .faixa-conteudo > *, .contato-info > *, .voluntario-info > *, .formulario > * {
     animation: surgir linear both;
     animation-timeline: view();
     animation-range: entry 5% entry 55%;
@@ -1047,7 +1079,7 @@ body:has(.janela:target) { overflow: hidden; }
 
   .faixa-conteudo { flex-direction: column; align-items: flex-start; }
 
-  .contato { grid-template-columns: 1fr; }
+  .contato, .voluntario { grid-template-columns: 1fr; }
 
   /* Menu vira tela cheia, aberto pelo link #menu */
   .menu-botao { display: block; position: relative; z-index: 2; }
